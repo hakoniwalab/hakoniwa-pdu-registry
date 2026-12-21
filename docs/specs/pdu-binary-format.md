@@ -88,6 +88,18 @@ The runtime entry points are named for their host language:
 - The complete heap is zero-padded once at the end to an 8-byte boundary. These padding bytes are included in `total_size` but not in variable-length array lengths or heap-relative offsets.
 - Accessed via offsets stored in BaseData references.
 
+### RPC buffer capacity
+
+When an RPC endpoint allocates a PDU buffer as `24 + baseSize + heapSize`,
+round the maximum heap payload up to an 8-byte boundary for both request and
+response `heapSize` settings. For an empty heap, `heapSize` may be zero.
+Use the rounded capacities for `bufferHeap.requestSize` and
+`bufferHeap.responseSize` when generating a `hakoniwa-pdu-rpc` service configuration.
+
+For example, with a Registry fixed size of 272 bytes and a one-byte heap
+payload, set `heapSize` to 8. The encoder produces a 304-byte PDU, while a
+`heapSize` of 1 reserves only 297 bytes and can cause a buffer capacity error.
+
 ## Variable-Length Array (`varray`) Rules
 
 All `varray` fields use the same 8-byte reference in `BaseData` or in a heap-resident struct:

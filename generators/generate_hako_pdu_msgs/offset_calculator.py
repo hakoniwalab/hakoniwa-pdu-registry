@@ -3,6 +3,8 @@ import subprocess
 from pathlib import Path
 import jinja2
 
+from .offset_parser import parse_offset_file, get_aligned_base_data_size
+
 class OffsetCalculator:
     def __init__(self, template_dir, base_dir, additional_include_paths=None, generated_types_dir=None):
         self.template_env = jinja2.Environment(loader=jinja2.FileSystemLoader(template_dir))
@@ -20,30 +22,17 @@ class OffsetCalculator:
         return template.render(context)
 
     def _calculate_and_write_size(self, offset_file_path, pkg_name, msg_name, output_dir):
-        with open(offset_file_path, 'r') as f:
-            lines = f.readlines()
+        try:
+            offset_data = [entry.to_dict() for entry in parse_offset_file(offset_file_path)]
+        except ValueError as error:
+            print(f"Warning: Could not parse offset file {offset_file_path}: {error}")
+            return
 
-        if not lines:
+        if not offset_data:
             print(f"Warning: Offset file is empty, cannot calculate size for {pkg_name}/{msg_name}")
             return
 
-        last_line = lines[-1].strip()
-        parts = last_line.split(':')
-
-        if len(parts) < 2:
-            print(f"Warning: Unexpected format in offset file: {offset_file_path}")
-            print(f"Line: {last_line}")
-            return
-
-        try:
-            offset, size = self._parse_size_fields(parts)
-        except (ValueError, IndexError):
-            print(f"Warning: Could not parse offset/size from line: {last_line}")
-            return
-
-        total_size = offset + size
-        # 8-byte alignment roundup
-        aligned_size = (total_size + 7) & ~7
+        aligned_size = get_aligned_base_data_size(offset_data)
 
         # Output the size file
         base_output_dir = Path(output_dir).parent
@@ -55,17 +44,6 @@ class OffsetCalculator:
             f.write(str(aligned_size))
         
         print(f"Generated size file: {size_file_path}")
-
-    def _parse_size_fields(self, parts):
-        entry_kind = parts[0]
-        if entry_kind == 'single':
-            return int(parts[-2]), int(parts[-1])
-        if entry_kind == 'array':
-            return int(parts[-3]), int(parts[-2])
-        if entry_kind == 'varray':
-            # BaseData stores only the {len, off} pair for variable-length data.
-            return int(parts[-3]), 8
-        raise ValueError(f"Unsupported offset entry kind: {entry_kind}")
 
     def _write_offset_text(self, offset_data, pkg_name, msg_name, output_dir):
         base_output_dir = Path(output_dir).parent

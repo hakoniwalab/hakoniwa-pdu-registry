@@ -21,7 +21,7 @@ namespace Hakoniwa.Pdu.CSharpV2.hako_srv_msgs
             var baseAllocator = new DynamicAllocator();
             var writer = new BinaryWriterContainer();
             BinaryWriteRecursive(0, writer, baseAllocator, obj);
-            return PduRuntime.BuildPdu(baseAllocator, writer);
+            return PduRuntime.BuildPdu(baseAllocator, writer, 464);
         }
 
         public static void BinaryReadRecursive(PduMetaData meta, byte[] binaryData, RenderCameraRequestPacket obj, int baseOff)

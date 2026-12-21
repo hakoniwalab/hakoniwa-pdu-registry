@@ -63,7 +63,7 @@ inline void binary_write_recursive_OccupancyGrid(
     hako::godot_runtime::DynamicAllocator &allocator,
     const godot::Dictionary &obj)
 {
-    allocator.ensure_size(parent_off + 217);
+    allocator.ensure_size(parent_off + 224);
     if (obj.has("header")) {
         hako::godot_pdu::std_msgs::binary_write_recursive_Header(
             parent_off + 0,
@@ -96,7 +96,7 @@ inline godot::PackedByteArray godot_to_pdu_OccupancyGrid(const godot::Dictionary
     hako::godot_runtime::DynamicAllocator base_allocator;
     hako::godot_runtime::BinaryWriterContainer writer;
     binary_write_recursive_OccupancyGrid(0, writer, base_allocator, obj);
-    return hako::godot_runtime::build_pdu(base_allocator, writer);
+    return hako::godot_runtime::build_pdu(base_allocator, writer, 224);
 }
 
 } // namespace hako::godot_pdu::nav_msgs

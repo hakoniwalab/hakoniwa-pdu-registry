@@ -51,7 +51,7 @@ inline void binary_write_recursive_ChannelFloat32(
     hako::godot_runtime::DynamicAllocator &allocator,
     const godot::Dictionary &obj)
 {
-    allocator.ensure_size(parent_off + 132);
+    allocator.ensure_size(parent_off + 136);
     if (obj.has("name")) {
         allocator.add(
             hako::godot_runtime::get_binary_for_string(
@@ -76,7 +76,7 @@ inline godot::PackedByteArray godot_to_pdu_ChannelFloat32(const godot::Dictionar
     hako::godot_runtime::DynamicAllocator base_allocator;
     hako::godot_runtime::BinaryWriterContainer writer;
     binary_write_recursive_ChannelFloat32(0, writer, base_allocator, obj);
-    return hako::godot_runtime::build_pdu(base_allocator, writer);
+    return hako::godot_runtime::build_pdu(base_allocator, writer, 136);
 }
 
 } // namespace hako::godot_pdu::sensor_msgs

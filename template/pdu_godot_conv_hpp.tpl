@@ -228,7 +228,7 @@ inline godot::PackedByteArray godot_to_pdu_{{ container.msg_type_name }}(const g
     hako::godot_runtime::DynamicAllocator base_allocator;
     hako::godot_runtime::BinaryWriterContainer writer;
     binary_write_recursive_{{ container.msg_type_name }}(0, writer, base_allocator, obj);
-    return hako::godot_runtime::build_pdu(base_allocator, writer);
+    return hako::godot_runtime::build_pdu(base_allocator, writer, {{ container.fixed_base_size }});
 }
 
 } // namespace hako::godot_pdu::{{ container.pkg_name }}

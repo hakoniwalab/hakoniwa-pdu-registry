@@ -22,7 +22,7 @@ namespace Hakoniwa.Pdu.CSharpV2.geometry_msgs
             var baseAllocator = new DynamicAllocator();
             var writer = new BinaryWriterContainer();
             BinaryWriteRecursive(0, writer, baseAllocator, obj);
-            return PduRuntime.BuildPdu(baseAllocator, writer);
+            return PduRuntime.BuildPdu(baseAllocator, writer, 216);
         }
 
         public static void BinaryReadRecursive(PduMetaData meta, byte[] binaryData, InertiaStamped obj, int baseOff)

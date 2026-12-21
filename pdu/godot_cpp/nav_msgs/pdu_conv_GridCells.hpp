@@ -63,7 +63,7 @@ inline void binary_write_recursive_GridCells(
     hako::godot_runtime::DynamicAllocator &allocator,
     const godot::Dictionary &obj)
 {
-    allocator.ensure_size(parent_off + 168);
+    allocator.ensure_size(parent_off + 152);
     if (obj.has("header")) {
         hako::godot_pdu::std_msgs::binary_write_recursive_Header(
             parent_off + 0,
@@ -105,7 +105,7 @@ inline godot::PackedByteArray godot_to_pdu_GridCells(const godot::Dictionary &ob
     hako::godot_runtime::DynamicAllocator base_allocator;
     hako::godot_runtime::BinaryWriterContainer writer;
     binary_write_recursive_GridCells(0, writer, base_allocator, obj);
-    return hako::godot_runtime::build_pdu(base_allocator, writer);
+    return hako::godot_runtime::build_pdu(base_allocator, writer, 152);
 }
 
 } // namespace hako::godot_pdu::nav_msgs

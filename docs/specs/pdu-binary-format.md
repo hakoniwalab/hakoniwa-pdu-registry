@@ -6,7 +6,7 @@ It reflects the current implementation and notes planned extensions explicitly.
 ## Layout
 
 ```
-[MetaData (24 bytes)][BaseData (C struct)][HeapData (variable)][ExtMeta planned]
+[MetaData (24 bytes)][BaseData][Base padding][HeapData][Heap padding][ExtMeta planned]
 ```
 
 - `MetaData` is fixed-size and always present.
@@ -32,9 +32,10 @@ It reflects the current implementation and notes planned extensions explicitly.
 - `magicno` must be `0x12345678`.
 - `version` must be `0x00000001` in current implementations.
 - `base_off` is `HAKO_PDU_META_DATA_SIZE()` in current creators.
-- `heap_off` is `base_off + aligned(base_size)` with alignment `sizeof(void*)`.
+- `heap_off` is `base_off + aligned(base_size)`. The Registry defines the aligned BaseData size in `pdu/pdu_size`; it is rounded up to an 8-byte boundary on the supported 64-bit platforms (`sizeof(void*)` in the native C/C++ runtime).
 - `total_size` is set by `hako_create_empty_pdu` to the allocated size.
   `hako_pdu_put_fixed_data` does not update this field.
+  Generated encoders use `heap_off + aligned(heap_size)` with the same alignment.
 - `epoch` is an 8-bit generation tag used for commit detection.
 - `flags` are currently unused by runtime code and default to 0.
 - `reserved` must be 0 and is initialized to 0 by creators.
@@ -76,13 +77,15 @@ The runtime entry points are named for their host language:
 
 - Stored as a C struct with fixed layout and padding preserved.
 - Fixed-size fields live directly in BaseData.
+- The region is zero-padded up to the aligned size defined by the Registry, including when the last fixed field ends before that size.
 - Variable-length fields are represented by an 8-byte reference:
   `int32 length` and `int32 offset (from HeapData start)`.
 
 ## HeapData
 
 - Stores variable-length arrays, strings, and nested data.
-- Packed without padding.
+- Variable-length payloads are packed without padding between allocations.
+- The complete heap is zero-padded once at the end to an 8-byte boundary. These padding bytes are included in `total_size` but not in variable-length array lengths or heap-relative offsets.
 - Accessed via offsets stored in BaseData references.
 
 ## Variable-Length Array (`varray`) Rules

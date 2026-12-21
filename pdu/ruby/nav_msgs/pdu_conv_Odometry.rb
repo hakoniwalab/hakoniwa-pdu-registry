@@ -23,6 +23,10 @@ module HakoPdu::NavMsgs::OdometryConverter
     base_data = ''.b
     heap_data = ''.b
     binary_write_recursive_odometry(0, heap_data, base_data, obj)
+    fixed_base_size = 944
+    raise ArgumentError, 'BaseData exceeds its aligned fixed size' if base_data.bytesize > fixed_base_size
+    base_data = base_data.ljust(fixed_base_size, "\x00".b)
+    heap_data = heap_data.ljust((heap_data.bytesize + 7) & ~7, "\x00".b)
     heap_off = PDU_META_DATA_SIZE + base_data.bytesize
     total_size = heap_off + heap_data.bytesize
     metadata = [PDU_META_DATA_MAGICNO, PDU_META_DATA_VERSION, PDU_META_DATA_SIZE, heap_off, total_size, 0].pack('V6')

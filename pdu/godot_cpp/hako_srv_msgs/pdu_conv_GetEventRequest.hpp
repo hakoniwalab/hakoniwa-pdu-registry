@@ -55,7 +55,7 @@ inline godot::PackedByteArray godot_to_pdu_GetEventRequest(const godot::Dictiona
     hako::godot_runtime::DynamicAllocator base_allocator;
     hako::godot_runtime::BinaryWriterContainer writer;
     binary_write_recursive_GetEventRequest(0, writer, base_allocator, obj);
-    return hako::godot_runtime::build_pdu(base_allocator, writer);
+    return hako::godot_runtime::build_pdu(base_allocator, writer, 128);
 }
 
 } // namespace hako::godot_pdu::hako_srv_msgs

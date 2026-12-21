@@ -65,7 +65,7 @@ inline void binary_write_recursive_RenderCameraFrameRequest(
     hako::godot_runtime::DynamicAllocator &allocator,
     const godot::Dictionary &obj)
 {
-    allocator.ensure_size(parent_off + 508);
+    allocator.ensure_size(parent_off + 204);
     if (obj.has("camera_name")) {
         allocator.add(
             hako::godot_runtime::get_binary_for_string(
@@ -113,7 +113,7 @@ inline godot::PackedByteArray godot_to_pdu_RenderCameraFrameRequest(const godot:
     hako::godot_runtime::DynamicAllocator base_allocator;
     hako::godot_runtime::BinaryWriterContainer writer;
     binary_write_recursive_RenderCameraFrameRequest(0, writer, base_allocator, obj);
-    return hako::godot_runtime::build_pdu(base_allocator, writer);
+    return hako::godot_runtime::build_pdu(base_allocator, writer, 208);
 }
 
 } // namespace hako::godot_pdu::hako_srv_msgs

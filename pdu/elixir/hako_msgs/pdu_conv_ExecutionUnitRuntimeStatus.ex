@@ -11,6 +11,12 @@ defmodule HakoPdu.HakoMsgs.ExecutionUnitRuntimeStatusConverter do
 
   def elixir_to_pdu_execution_unit_runtime_status(obj) do
     {base_data, heap_data} = binary_write_recursive_execution_unit_runtime_status(0, "", "", obj)
+    fixed_base_size = 40
+    if byte_size(base_data) > fixed_base_size do
+      raise ArgumentError, "BaseData exceeds its aligned fixed size"
+    end
+    base_data = base_data <> :binary.copy(<<0>>, fixed_base_size - byte_size(base_data))
+    heap_data = heap_data <> :binary.copy(<<0>>, rem(8 - rem(byte_size(heap_data), 8), 8))
     heap_off = @pdu_meta_data_size + byte_size(base_data)
     total_size = heap_off + byte_size(heap_data)
     metadata = <<

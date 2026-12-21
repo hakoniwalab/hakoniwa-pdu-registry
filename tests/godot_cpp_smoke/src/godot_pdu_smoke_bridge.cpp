@@ -5,18 +5,28 @@
 #include "hako_msgs/pdu_conv_GameControllerOperation.hpp"
 #include "hako_msgs/pdu_conv_Disturbance.hpp"
 #include "hako_msgs/pdu_conv_DisturbanceUserCustom.hpp"
+#include "hako_msgs/pdu_conv_DroneVisualStateArray.hpp"
 #include "hako_msgs/pdu_conv_SimpleStructVarray.hpp"
+#include "hako_srv_msgs/pdu_conv_AckEventRequestPacket.hpp"
+#include "hako_srv_msgs/pdu_conv_ServiceRequestHeader.hpp"
 #include "sensor_msgs/pdu_conv_CameraInfo.hpp"
 #include "sensor_msgs/pdu_conv_JointState.hpp"
 #include "sensor_msgs/pdu_conv_LaserScan.hpp"
 #include "sensor_msgs/pdu_conv_PointCloud2.hpp"
 #include "std_msgs/pdu_conv_Float64MultiArray.hpp"
 #include "std_msgs/pdu_conv_MultiArrayLayout.hpp"
+#include "std_msgs/pdu_conv_Empty.hpp"
+#include "std_msgs/pdu_conv_UInt8.hpp"
+#include "std_msgs/pdu_conv_UInt8MultiArray.hpp"
 
 namespace godot {
 
 void HakoPduGodotSmokeBridge::_bind_methods()
 {
+    ClassDB::bind_method(
+        D_METHOD("reencode_alignment_pdu", "message_type", "binary_data"),
+        &HakoPduGodotSmokeBridge::reencode_alignment_pdu);
+
     ClassDB::bind_method(
         D_METHOD("pdu_to_godot_game_controller_operation", "binary_data"),
         &HakoPduGodotSmokeBridge::pdu_to_godot_game_controller_operation);
@@ -86,6 +96,30 @@ void HakoPduGodotSmokeBridge::_bind_methods()
     ClassDB::bind_method(
         D_METHOD("godot_to_pdu_float64_multi_array", "obj"),
         &HakoPduGodotSmokeBridge::godot_to_pdu_float64_multi_array);
+}
+
+PackedByteArray HakoPduGodotSmokeBridge::reencode_alignment_pdu(const String &message_type, const PackedByteArray &binary_data) const
+{
+    using namespace hako::godot_pdu;
+    if (message_type == "UInt8") {
+        return std_msgs::godot_to_pdu_UInt8(std_msgs::pdu_to_godot_UInt8(binary_data));
+    }
+    if (message_type == "Empty") {
+        return std_msgs::godot_to_pdu_Empty(std_msgs::pdu_to_godot_Empty(binary_data));
+    }
+    if (message_type == "ServiceRequestHeader") {
+        return hako_srv_msgs::godot_to_pdu_ServiceRequestHeader(hako_srv_msgs::pdu_to_godot_ServiceRequestHeader(binary_data));
+    }
+    if (message_type == "AckEventRequestPacket") {
+        return hako_srv_msgs::godot_to_pdu_AckEventRequestPacket(hako_srv_msgs::pdu_to_godot_AckEventRequestPacket(binary_data));
+    }
+    if (message_type == "UInt8MultiArray") {
+        return std_msgs::godot_to_pdu_UInt8MultiArray(std_msgs::pdu_to_godot_UInt8MultiArray(binary_data));
+    }
+    if (message_type == "DroneVisualStateArray") {
+        return hako_msgs::godot_to_pdu_DroneVisualStateArray(hako_msgs::pdu_to_godot_DroneVisualStateArray(binary_data));
+    }
+    return {};
 }
 
 Dictionary HakoPduGodotSmokeBridge::pdu_to_godot_disturbance_user_custom(const PackedByteArray &binary_data) const

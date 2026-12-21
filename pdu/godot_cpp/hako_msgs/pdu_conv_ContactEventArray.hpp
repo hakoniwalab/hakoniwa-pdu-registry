@@ -52,7 +52,7 @@ inline void binary_write_recursive_ContactEventArray(
     hako::godot_runtime::DynamicAllocator &allocator,
     const godot::Dictionary &obj)
 {
-    allocator.ensure_size(parent_off + 432);
+    allocator.ensure_size(parent_off + 8);
     if (obj.has("events")) {
         godot::Array values = hako::godot_runtime::variant_to_array(obj["events"]);
         const int32_t offset_from_heap = writer.heap_allocator.size();
@@ -75,7 +75,7 @@ inline godot::PackedByteArray godot_to_pdu_ContactEventArray(const godot::Dictio
     hako::godot_runtime::DynamicAllocator base_allocator;
     hako::godot_runtime::BinaryWriterContainer writer;
     binary_write_recursive_ContactEventArray(0, writer, base_allocator, obj);
-    return hako::godot_runtime::build_pdu(base_allocator, writer);
+    return hako::godot_runtime::build_pdu(base_allocator, writer, 8);
 }
 
 } // namespace hako::godot_pdu::hako_msgs

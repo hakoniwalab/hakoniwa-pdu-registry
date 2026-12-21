@@ -91,7 +91,7 @@ inline godot::PackedByteArray godot_to_pdu_LiDARScanResponse(const godot::Dictio
     hako::godot_runtime::DynamicAllocator base_allocator;
     hako::godot_runtime::BinaryWriterContainer writer;
     binary_write_recursive_LiDARScanResponse(0, writer, base_allocator, obj);
-    return hako::godot_runtime::build_pdu(base_allocator, writer);
+    return hako::godot_runtime::build_pdu(base_allocator, writer, 368);
 }
 
 } // namespace hako::godot_pdu::drone_srv_msgs

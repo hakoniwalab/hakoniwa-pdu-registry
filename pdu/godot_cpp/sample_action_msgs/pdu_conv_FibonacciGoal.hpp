@@ -55,7 +55,7 @@ inline godot::PackedByteArray godot_to_pdu_FibonacciGoal(const godot::Dictionary
     hako::godot_runtime::DynamicAllocator base_allocator;
     hako::godot_runtime::BinaryWriterContainer writer;
     binary_write_recursive_FibonacciGoal(0, writer, base_allocator, obj);
-    return hako::godot_runtime::build_pdu(base_allocator, writer);
+    return hako::godot_runtime::build_pdu(base_allocator, writer, 8);
 }
 
 } // namespace hako::godot_pdu::sample_action_msgs

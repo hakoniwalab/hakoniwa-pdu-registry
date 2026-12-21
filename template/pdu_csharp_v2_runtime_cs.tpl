@@ -96,8 +96,16 @@ namespace Hakoniwa.Pdu.CSharpV2
 
         public static byte[] BuildPdu(DynamicAllocator baseAllocator, BinaryWriterContainer container)
         {
-            var totalSize = PduMetaData.PduMetaDataSize + baseAllocator.Size() + container.HeapAllocator.Size();
-            container.Meta.HeapOff = PduMetaData.PduMetaDataSize + baseAllocator.Size();
+            return BuildPdu(baseAllocator, container, Align8(baseAllocator.Size()));
+        }
+
+        public static byte[] BuildPdu(DynamicAllocator baseAllocator, BinaryWriterContainer container, int fixedBaseSize)
+        {
+            if (fixedBaseSize < baseAllocator.Size() || fixedBaseSize % 8 != 0) {
+                throw new ArgumentException("BaseData exceeds its aligned fixed size", nameof(fixedBaseSize));
+            }
+            container.Meta.HeapOff = checked(PduMetaData.PduMetaDataSize + fixedBaseSize);
+            var totalSize = checked(container.Meta.HeapOff + Align8(container.HeapAllocator.Size()));
             container.Meta.TotalSize = totalSize;
 
             var binary = new byte[totalSize];
@@ -106,6 +114,8 @@ namespace Hakoniwa.Pdu.CSharpV2
             WriteBinary(binary, container.Meta.HeapOff, container.HeapAllocator.ToArray());
             return binary;
         }
+
+        private static int Align8(int size) => checked((size + 7) & ~7);
 
         public static bool ReadBool(byte[] binary, int offset) => ReadInt32(binary, offset) != 0;
         public static sbyte ReadInt8(byte[] binary, int offset) => unchecked((sbyte)binary[offset]);

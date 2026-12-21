@@ -21,6 +21,27 @@ class PduOffsetEntry:
     def __repr__(self):
         return f"PduOffsetEntry({self.to_dict()})"
 
+
+def get_base_data_size(offset_data):
+    """Return the end of the fixed fields in a message's offset records.
+
+    A varray's recorded size is the size of one heap element. Its fixed
+    representation is the two int32 fields (length and heap offset).
+    """
+    return max(
+        (
+            entry["offset"] + (8 if entry["array_type"] == "varray" else entry["size"])
+            for entry in offset_data
+        ),
+        default=0,
+    )
+
+
+def get_aligned_base_data_size(offset_data):
+    """Return the PDU Registry's 8-byte-aligned fixed region size."""
+    return (get_base_data_size(offset_data) + 7) & ~7
+
+
 def _parse_string(buffer: bytes, offset: int) -> (str, int):
     """NULL終端文字列をバッファから読み込む"""
     end = buffer.find(b'\0', offset)

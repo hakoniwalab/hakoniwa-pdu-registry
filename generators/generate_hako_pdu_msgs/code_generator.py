@@ -4,6 +4,7 @@ from pathlib import Path
 import jinja2
 from collections import OrderedDict
 
+from .offset_parser import get_base_data_size, get_aligned_base_data_size
 from .primitive_types import (
     SUPPORTED_PRIMITIVE_TYPES,
     canonical_primitive_type,
@@ -463,14 +464,13 @@ def get_struct_format(ros_type_name):
     base_type = canonical_primitive_type(get_array_type(ros_type_name))
     return '<' + format_map.get(base_type, '') # Little-endianをデフォルトに
 
-def get_base_data_size(offset_data):
-    """オフセット情報からBaseDataの合計サイズを計算する"""
-    if not offset_data:
-        return 0
-    # 最も大きいオフセットを持つエントリを見つける
-    last_entry = max(offset_data, key=lambda x: x['offset'])
-    # そのエントリの末尾がBaseDataのサイズとなる
-    return last_entry['offset'] + last_entry['size']
+def _offset_context(offset_data):
+    entries = [entry.to_dict() for entry in offset_data]
+    return {
+        'offset_data': entries,
+        'base_data_size': get_base_data_size(entries),
+        'fixed_base_size': get_aligned_base_data_size(entries),
+    }
 
 # --- CodeGenerator クラス ---
 
@@ -706,7 +706,7 @@ class CodeGenerator:
                 'pkg_name': pkg_name,
                 'msg_type_name': msg_name,
                 'class_name': get_js_class_name(msg_name),
-                'offset_data': [o.to_dict() for o in offset_data],
+                **_offset_context(offset_data),
                 'js_conv_imports': js_conv_imports,
                 'get_js_class_name': get_js_class_name,
                 'get_msg_type': get_msg_type,
@@ -744,11 +744,10 @@ class CodeGenerator:
                 'pkg_name': pkg_name,
                 'msg_type_name': msg_name,
                 'class_name': get_python_class_name(msg_name),
-                'offset_data': [o.to_dict() for o in offset_data],
+                **_offset_context(offset_data),
                 'py_conv_imports': py_conv_imports,
                 'get_struct_format': get_struct_format,
                 'get_msg_type': get_msg_type,
-                'get_base_data_size': lambda: get_base_data_size(context['container']['offset_data'])
             }
         }
         self._generate_file(context, 'pdu_py_conv_py.tpl', python_dir, f"pdu_conv_{msg_name}.py", "Python converter")
@@ -785,7 +784,7 @@ class CodeGenerator:
                 'module_name': get_ruby_module_name(pkg_name, msg_name),
                 'converter_module_name': f"{get_ruby_module_name(pkg_name, msg_name)}Converter",
                 'func_name': convert_snake(msg_name),
-                'offset_data': [o.to_dict() for o in offset_data],
+                **_offset_context(offset_data),
                 'ruby_conv_imports': ruby_conv_imports,
                 'get_ruby_class_name': get_ruby_class_name,
                 'get_ruby_type_ref': lambda name: get_ruby_type_ref(name, pkg_name),
@@ -829,7 +828,7 @@ class CodeGenerator:
                 'module_name': get_elixir_module_name(pkg_name, msg_name),
                 'converter_module_name': f"{get_elixir_module_name(pkg_name, msg_name)}Converter",
                 'func_name': convert_snake(msg_name),
-                'offset_data': [o.to_dict() for o in offset_data],
+                **_offset_context(offset_data),
                 'elixir_conv_aliases': elixir_conv_aliases,
                 'get_elixir_type_ref': lambda name: get_elixir_type_ref(name, pkg_name),
                 'get_msg_type': get_msg_type,
@@ -867,7 +866,7 @@ class CodeGenerator:
                 'pkg_name': pkg_name,
                 'msg_type_name': msg_name,
                 'class_name': get_msg_type(msg_name),
-                'offset_data': [o.to_dict() for o in offset_data],
+                **_offset_context(offset_data),
                 'cs_conv_imports': cs_conv_imports,
                 'get_msg_type': get_msg_type,
                 'get_array_type': get_array_type,
@@ -906,8 +905,7 @@ class CodeGenerator:
             'container': {
                 'pkg_name': pkg_name,
                 'msg_type_name': msg_name,
-                'offset_data': [o.to_dict() for o in offset_data],
-                'base_data_size': get_base_data_size([o.to_dict() for o in offset_data]),
+                **_offset_context(offset_data),
                 'godot_cpp_imports': godot_cpp_imports,
                 'get_msg_type': get_msg_type,
                 'get_array_type': get_array_type,

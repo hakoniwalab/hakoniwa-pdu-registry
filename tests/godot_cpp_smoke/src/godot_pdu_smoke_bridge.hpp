@@ -14,6 +14,8 @@ protected:
     static void _bind_methods();
 
 public:
+    PackedByteArray reencode_alignment_pdu(const String &message_type, const PackedByteArray &binary_data) const;
+
     Dictionary pdu_to_godot_game_controller_operation(const PackedByteArray &binary_data) const;
     PackedByteArray godot_to_pdu_game_controller_operation(const Dictionary &obj) const;
 

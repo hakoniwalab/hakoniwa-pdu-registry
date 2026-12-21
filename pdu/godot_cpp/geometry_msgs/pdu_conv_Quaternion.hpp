@@ -79,7 +79,7 @@ inline godot::PackedByteArray godot_to_pdu_Quaternion(const godot::Dictionary &o
     hako::godot_runtime::DynamicAllocator base_allocator;
     hako::godot_runtime::BinaryWriterContainer writer;
     binary_write_recursive_Quaternion(0, writer, base_allocator, obj);
-    return hako::godot_runtime::build_pdu(base_allocator, writer);
+    return hako::godot_runtime::build_pdu(base_allocator, writer, 32);
 }
 
 } // namespace hako::godot_pdu::geometry_msgs

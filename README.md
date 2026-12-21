@@ -543,6 +543,13 @@ If you only want the Godot-heavy binary interop checks:
 python3 -m unittest tests.test_generated_artifacts
 ```
 
+To check 8-byte PDU alignment and byte-for-byte compatibility with the C++
+converters across Python, JavaScript, C# v2, Ruby, Elixir, and Godot C++:
+
+```bash
+python3 -m unittest tests.test_pdu_wire_alignment
+```
+
 If you only want the Ruby/Elixir fixed-offset generation and interop checks:
 
 ```bash

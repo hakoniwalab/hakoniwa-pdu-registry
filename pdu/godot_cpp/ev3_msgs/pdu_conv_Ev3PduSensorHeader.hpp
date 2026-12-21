@@ -87,7 +87,7 @@ inline godot::PackedByteArray godot_to_pdu_Ev3PduSensorHeader(const godot::Dicti
     hako::godot_runtime::DynamicAllocator base_allocator;
     hako::godot_runtime::BinaryWriterContainer writer;
     binary_write_recursive_Ev3PduSensorHeader(0, writer, base_allocator, obj);
-    return hako::godot_runtime::build_pdu(base_allocator, writer);
+    return hako::godot_runtime::build_pdu(base_allocator, writer, 152);
 }
 
 } // namespace hako::godot_pdu::ev3_msgs

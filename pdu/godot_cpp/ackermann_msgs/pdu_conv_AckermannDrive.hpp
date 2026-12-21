@@ -87,7 +87,7 @@ inline godot::PackedByteArray godot_to_pdu_AckermannDrive(const godot::Dictionar
     hako::godot_runtime::DynamicAllocator base_allocator;
     hako::godot_runtime::BinaryWriterContainer writer;
     binary_write_recursive_AckermannDrive(0, writer, base_allocator, obj);
-    return hako::godot_runtime::build_pdu(base_allocator, writer);
+    return hako::godot_runtime::build_pdu(base_allocator, writer, 24);
 }
 
 } // namespace hako::godot_pdu::ackermann_msgs

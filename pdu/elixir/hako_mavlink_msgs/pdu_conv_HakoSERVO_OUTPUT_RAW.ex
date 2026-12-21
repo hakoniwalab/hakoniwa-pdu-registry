@@ -11,6 +11,12 @@ defmodule HakoPdu.HakoMavlinkMsgs.HakoSERVO_OUTPUT_RAWConverter do
 
   def elixir_to_pdu_hako_s_e_r_v_o__o_u_t_p_u_t__r_a_w(obj) do
     {base_data, heap_data} = binary_write_recursive_hako_s_e_r_v_o__o_u_t_p_u_t__r_a_w(0, "", "", obj)
+    fixed_base_size = 24
+    if byte_size(base_data) > fixed_base_size do
+      raise ArgumentError, "BaseData exceeds its aligned fixed size"
+    end
+    base_data = base_data <> :binary.copy(<<0>>, fixed_base_size - byte_size(base_data))
+    heap_data = heap_data <> :binary.copy(<<0>>, rem(8 - rem(byte_size(heap_data), 8), 8))
     heap_off = @pdu_meta_data_size + byte_size(base_data)
     total_size = heap_off + byte_size(heap_data)
     metadata = <<

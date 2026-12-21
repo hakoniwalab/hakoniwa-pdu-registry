@@ -191,7 +191,7 @@ inline godot::PackedByteArray godot_to_pdu_HakoSERVO_OUTPUT_RAW(const godot::Dic
     hako::godot_runtime::DynamicAllocator base_allocator;
     hako::godot_runtime::BinaryWriterContainer writer;
     binary_write_recursive_HakoSERVO_OUTPUT_RAW(0, writer, base_allocator, obj);
-    return hako::godot_runtime::build_pdu(base_allocator, writer);
+    return hako::godot_runtime::build_pdu(base_allocator, writer, 40);
 }
 
 } // namespace hako::godot_pdu::hako_mavlink2_msgs

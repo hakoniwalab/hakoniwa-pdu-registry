@@ -169,6 +169,23 @@ export function writeBinary(dst, offset, src) {
     dst.set(new Uint8Array(src), offset);
 }
 
+/** Assemble a PDU using the registry's aligned fixed size and a padded heap. */
+export function buildPdu(baseAllocator, container, fixedBaseSize) {
+    if (!Number.isInteger(fixedBaseSize) || fixedBaseSize < baseAllocator.size() || fixedBaseSize % 8 !== 0) {
+        throw new RangeError("BaseData exceeds its aligned fixed size");
+    }
+    const alignedHeapSize = Math.ceil(container.heap_allocator.size() / 8) * 8;
+    container.meta.heap_off = PDU_META_DATA_SIZE + fixedBaseSize;
+    container.meta.total_size = container.meta.heap_off + alignedHeapSize;
+
+    const buffer = new ArrayBuffer(container.meta.total_size);
+    const view = new Uint8Array(buffer);
+    writeBinary(view, 0, container.meta.to_bytes());
+    writeBinary(view, container.meta.base_off, baseAllocator.toArray());
+    writeBinary(view, container.meta.heap_off, container.heap_allocator.toArray());
+    return buffer;
+}
+
 /**
  * Converts a binary buffer to a specific primitive value.
  * @param {string} type_name - ROS primitive type name.

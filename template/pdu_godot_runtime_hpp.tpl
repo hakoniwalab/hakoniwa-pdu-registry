@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <cstring>
+#include <limits>
 
 #include <godot_cpp/classes/ref_counted.hpp>
 #include <godot_cpp/variant/array.hpp>
@@ -33,6 +34,7 @@ struct PduMetaData {
     {
         godot::PackedByteArray bytes;
         bytes.resize(PDU_META_DATA_SIZE);
+        bytes.fill(0);
         write_uint32_le(bytes, 0, magic);
         write_uint32_le(bytes, 4, version);
         write_int32_le(bytes, 8, base_off);
@@ -85,8 +87,10 @@ class DynamicAllocator {
 public:
     void ensure_size(int32_t size)
     {
-        if (_data.size() < size) {
+        const auto old_size = _data.size();
+        if (old_size < size) {
             _data.resize(size);
+            std::memset(_data.ptrw() + old_size, 0, static_cast<size_t>(size - old_size));
         }
     }
 
@@ -140,14 +144,27 @@ inline void write_binary(godot::PackedByteArray &binary, int32_t offset, const g
     }
 }
 
-inline godot::PackedByteArray build_pdu(const DynamicAllocator &base_allocator, BinaryWriterContainer &container)
+inline godot::PackedByteArray build_pdu(const DynamicAllocator &base_allocator, BinaryWriterContainer &container,
+                                        int32_t fixed_base_size = -1)
 {
-    const int32_t total_size = PduMetaData::PDU_META_DATA_SIZE + base_allocator.size() + container.heap_allocator.size();
-    container.meta.heap_off = PduMetaData::PDU_META_DATA_SIZE + base_allocator.size();
-    container.meta.total_size = total_size;
+    const int64_t base_size = fixed_base_size < 0
+        ? (static_cast<int64_t>(base_allocator.size()) + 7) & ~int64_t{7}
+        : fixed_base_size;
+    if (base_size < base_allocator.size() || base_size % 8 != 0) {
+        return {};
+    }
+    const int64_t heap_size = (static_cast<int64_t>(container.heap_allocator.size()) + 7) & ~int64_t{7};
+    const int64_t heap_off = PduMetaData::PDU_META_DATA_SIZE + base_size;
+    const int64_t total_size = heap_off + heap_size;
+    if (total_size > std::numeric_limits<int32_t>::max()) {
+        return {};
+    }
+    container.meta.heap_off = static_cast<int32_t>(heap_off);
+    container.meta.total_size = static_cast<int32_t>(total_size);
 
     godot::PackedByteArray binary;
     binary.resize(total_size);
+    binary.fill(0);
     write_binary(binary, 0, container.meta.to_bytes());
     write_binary(binary, container.meta.base_off, base_allocator.to_array());
     write_binary(binary, container.meta.heap_off, container.heap_allocator.to_array());
@@ -158,6 +175,7 @@ inline godot::PackedByteArray zero_bytes(int32_t size)
 {
     godot::PackedByteArray bytes;
     bytes.resize(size);
+    bytes.fill(0);
     return bytes;
 }
 

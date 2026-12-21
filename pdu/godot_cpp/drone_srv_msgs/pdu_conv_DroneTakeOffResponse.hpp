@@ -63,7 +63,7 @@ inline godot::PackedByteArray godot_to_pdu_DroneTakeOffResponse(const godot::Dic
     hako::godot_runtime::DynamicAllocator base_allocator;
     hako::godot_runtime::BinaryWriterContainer writer;
     binary_write_recursive_DroneTakeOffResponse(0, writer, base_allocator, obj);
-    return hako::godot_runtime::build_pdu(base_allocator, writer);
+    return hako::godot_runtime::build_pdu(base_allocator, writer, 136);
 }
 
 } // namespace hako::godot_pdu::drone_srv_msgs

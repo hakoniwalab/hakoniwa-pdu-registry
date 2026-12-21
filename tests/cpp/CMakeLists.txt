@@ -93,6 +93,11 @@ add_executable(float64_multi_array_cpp_dump
   float64_multi_array_cpp_dump.cpp
 )
 
+add_executable(pdu_alignment_cpp_dump pdu_alignment_cpp_dump.cpp)
+target_include_directories(pdu_alignment_cpp_dump PRIVATE
+  ${PROJECT_SOURCE_DIR}/../../pdu/types
+)
+
 target_include_directories(hakoniwa_pdu_cpp_tests PRIVATE
   ${PROJECT_SOURCE_DIR}/../../pdu/types
 )

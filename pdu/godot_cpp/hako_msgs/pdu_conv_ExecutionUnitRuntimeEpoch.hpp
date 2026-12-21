@@ -45,7 +45,7 @@ inline void binary_write_recursive_ExecutionUnitRuntimeEpoch(
     hako::godot_runtime::DynamicAllocator &allocator,
     const godot::Dictionary &obj)
 {
-    allocator.ensure_size(parent_off + 1);
+    allocator.ensure_size(parent_off + 8);
     if (obj.has("epoch")) {
         godot::PackedByteArray values = hako::godot_runtime::variant_to_packed_byte_array(obj["epoch"]);
         const int32_t offset_from_heap = writer.heap_allocator.size();
@@ -61,7 +61,7 @@ inline godot::PackedByteArray godot_to_pdu_ExecutionUnitRuntimeEpoch(const godot
     hako::godot_runtime::DynamicAllocator base_allocator;
     hako::godot_runtime::BinaryWriterContainer writer;
     binary_write_recursive_ExecutionUnitRuntimeEpoch(0, writer, base_allocator, obj);
-    return hako::godot_runtime::build_pdu(base_allocator, writer);
+    return hako::godot_runtime::build_pdu(base_allocator, writer, 8);
 }
 
 } // namespace hako::godot_pdu::hako_msgs

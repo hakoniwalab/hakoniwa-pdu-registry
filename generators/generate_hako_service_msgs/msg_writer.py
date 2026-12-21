@@ -8,4 +8,5 @@ class MsgWriter:
     def write(self, filename, content):
         path = os.path.join(self.output_dir, filename)
         with open(path, "w") as f:
-            f.write(content + "\n")
+            if content:
+                f.write(content + "\n")

@@ -75,7 +75,7 @@ inline godot::PackedByteArray godot_to_pdu_RegisterClientRequestPacket(const god
     hako::godot_runtime::DynamicAllocator base_allocator;
     hako::godot_runtime::BinaryWriterContainer writer;
     binary_write_recursive_RegisterClientRequestPacket(0, writer, base_allocator, obj);
-    return hako::godot_runtime::build_pdu(base_allocator, writer);
+    return hako::godot_runtime::build_pdu(base_allocator, writer, 272);
 }
 
 } // namespace hako::godot_pdu::hako_srv_msgs

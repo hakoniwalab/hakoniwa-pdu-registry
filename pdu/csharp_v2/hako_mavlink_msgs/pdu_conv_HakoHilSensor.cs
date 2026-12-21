@@ -21,7 +21,7 @@ namespace Hakoniwa.Pdu.CSharpV2.hako_mavlink_msgs
             var baseAllocator = new DynamicAllocator();
             var writer = new BinaryWriterContainer();
             BinaryWriteRecursive(0, writer, baseAllocator, obj);
-            return PduRuntime.BuildPdu(baseAllocator, writer);
+            return PduRuntime.BuildPdu(baseAllocator, writer, 72);
         }
 
         public static void BinaryReadRecursive(PduMetaData meta, byte[] binaryData, HakoHilSensor obj, int baseOff)

@@ -22,7 +22,7 @@ namespace Hakoniwa.Pdu.CSharpV2.sensor_msgs
             var baseAllocator = new DynamicAllocator();
             var writer = new BinaryWriterContainer();
             BinaryWriteRecursive(0, writer, baseAllocator, obj);
-            return PduRuntime.BuildPdu(baseAllocator, writer);
+            return PduRuntime.BuildPdu(baseAllocator, writer, 272);
         }
 
         public static void BinaryReadRecursive(PduMetaData meta, byte[] binaryData, CompressedImage obj, int baseOff)

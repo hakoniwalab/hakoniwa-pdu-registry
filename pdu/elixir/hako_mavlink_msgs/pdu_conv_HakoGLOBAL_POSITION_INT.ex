@@ -11,6 +11,12 @@ defmodule HakoPdu.HakoMavlinkMsgs.HakoGLOBAL_POSITION_INTConverter do
 
   def elixir_to_pdu_hako_g_l_o_b_a_l__p_o_s_i_t_i_o_n__i_n_t(obj) do
     {base_data, heap_data} = binary_write_recursive_hako_g_l_o_b_a_l__p_o_s_i_t_i_o_n__i_n_t(0, "", "", obj)
+    fixed_base_size = 32
+    if byte_size(base_data) > fixed_base_size do
+      raise ArgumentError, "BaseData exceeds its aligned fixed size"
+    end
+    base_data = base_data <> :binary.copy(<<0>>, fixed_base_size - byte_size(base_data))
+    heap_data = heap_data <> :binary.copy(<<0>>, rem(8 - rem(byte_size(heap_data), 8), 8))
     heap_off = @pdu_meta_data_size + byte_size(base_data)
     total_size = heap_off + byte_size(heap_data)
     metadata = <<

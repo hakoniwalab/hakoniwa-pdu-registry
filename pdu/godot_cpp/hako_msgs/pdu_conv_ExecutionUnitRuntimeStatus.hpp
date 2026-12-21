@@ -67,7 +67,7 @@ inline void binary_write_recursive_ExecutionUnitRuntimeStatus(
     hako::godot_runtime::DynamicAllocator &allocator,
     const godot::Dictionary &obj)
 {
-    allocator.ensure_size(parent_off + 33);
+    allocator.ensure_size(parent_off + 40);
     if (obj.has("config_hash")) {
         allocator.add(
             hako::godot_runtime::get_binary_for_uint32(
@@ -119,7 +119,7 @@ inline godot::PackedByteArray godot_to_pdu_ExecutionUnitRuntimeStatus(const godo
     hako::godot_runtime::DynamicAllocator base_allocator;
     hako::godot_runtime::BinaryWriterContainer writer;
     binary_write_recursive_ExecutionUnitRuntimeStatus(0, writer, base_allocator, obj);
-    return hako::godot_runtime::build_pdu(base_allocator, writer);
+    return hako::godot_runtime::build_pdu(base_allocator, writer, 40);
 }
 
 } // namespace hako::godot_pdu::hako_msgs

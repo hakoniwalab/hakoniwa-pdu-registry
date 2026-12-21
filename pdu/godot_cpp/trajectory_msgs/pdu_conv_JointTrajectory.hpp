@@ -69,7 +69,7 @@ inline void binary_write_recursive_JointTrajectory(
     hako::godot_runtime::DynamicAllocator &allocator,
     const godot::Dictionary &obj)
 {
-    allocator.ensure_size(parent_off + 184);
+    allocator.ensure_size(parent_off + 152);
     if (obj.has("header")) {
         hako::godot_pdu::std_msgs::binary_write_recursive_Header(
             parent_off + 0,
@@ -110,7 +110,7 @@ inline godot::PackedByteArray godot_to_pdu_JointTrajectory(const godot::Dictiona
     hako::godot_runtime::DynamicAllocator base_allocator;
     hako::godot_runtime::BinaryWriterContainer writer;
     binary_write_recursive_JointTrajectory(0, writer, base_allocator, obj);
-    return hako::godot_runtime::build_pdu(base_allocator, writer);
+    return hako::godot_runtime::build_pdu(base_allocator, writer, 152);
 }
 
 } // namespace hako::godot_pdu::trajectory_msgs

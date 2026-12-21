@@ -23,7 +23,7 @@ namespace Hakoniwa.Pdu.CSharpV2.nav_msgs
             var baseAllocator = new DynamicAllocator();
             var writer = new BinaryWriterContainer();
             BinaryWriteRecursive(0, writer, baseAllocator, obj);
-            return PduRuntime.BuildPdu(baseAllocator, writer);
+            return PduRuntime.BuildPdu(baseAllocator, writer, 152);
         }
 
         public static void BinaryReadRecursive(PduMetaData meta, byte[] binaryData, GridCells obj, int baseOff)

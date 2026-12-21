@@ -22,7 +22,7 @@ namespace Hakoniwa.Pdu.CSharpV2.sample_action_msgs
             var baseAllocator = new DynamicAllocator();
             var writer = new BinaryWriterContainer();
             BinaryWriteRecursive(0, writer, baseAllocator, obj);
-            return PduRuntime.BuildPdu(baseAllocator, writer);
+            return PduRuntime.BuildPdu(baseAllocator, writer, 32);
         }
 
         public static void BinaryReadRecursive(PduMetaData meta, byte[] binaryData, FibonacciActionResponse obj, int baseOff)

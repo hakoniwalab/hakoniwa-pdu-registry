@@ -2942,6 +2942,7 @@ def ensure_cpp_oracle_tools(repo_root: Path):
             "float64_multi_array_cpp_dump",
             "point_cloud2_cpp_dump",
             "simple_struct_varray_cpp_dump",
+            "pdu_alignment_cpp_dump",
         ],
         cwd=repo_root,
         check=True,
@@ -2961,6 +2962,7 @@ def ensure_cpp_oracle_tools(repo_root: Path):
         "float64_multi_array_dump": CPP_ORACLE_BUILD_DIR / "float64_multi_array_cpp_dump",
         "point_cloud2_dump": CPP_ORACLE_BUILD_DIR / "point_cloud2_cpp_dump",
         "simple_struct_varray_dump": CPP_ORACLE_BUILD_DIR / "simple_struct_varray_cpp_dump",
+        "pdu_alignment_dump": CPP_ORACLE_BUILD_DIR / "pdu_alignment_cpp_dump",
     }
 
 

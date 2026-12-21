@@ -49,7 +49,7 @@ inline void binary_write_recursive_FibonacciResult(
     hako::godot_runtime::DynamicAllocator &allocator,
     const godot::Dictionary &obj)
 {
-    allocator.ensure_size(parent_off + 4);
+    allocator.ensure_size(parent_off + 8);
     if (obj.has("sequence")) {
         godot::PackedInt32Array values = hako::godot_runtime::variant_to_packed_int32_array(obj["sequence"]);
         const int32_t offset_from_heap = writer.heap_allocator.size();
@@ -68,7 +68,7 @@ inline godot::PackedByteArray godot_to_pdu_FibonacciResult(const godot::Dictiona
     hako::godot_runtime::DynamicAllocator base_allocator;
     hako::godot_runtime::BinaryWriterContainer writer;
     binary_write_recursive_FibonacciResult(0, writer, base_allocator, obj);
-    return hako::godot_runtime::build_pdu(base_allocator, writer);
+    return hako::godot_runtime::build_pdu(base_allocator, writer, 8);
 }
 
 } // namespace hako::godot_pdu::sample_action_msgs

@@ -3,14 +3,19 @@ using Hakoniwa.Pdu.CSharpV2.geometry_msgs;
 using Hakoniwa.Pdu.CSharpV2.sensor_msgs;
 using Hakoniwa.Pdu.CSharpV2.std_msgs;
 using Hakoniwa.Pdu.CSharpV2.builtin_interfaces;
+using Hakoniwa.Pdu.CSharpV2.hako_srv_msgs;
 using Hakoniwa.Pdu.CSharpV2;
 
 namespace CSharpV2Smoke;
 
 internal static class Program
 {
-    private static void Main()
+    private static void Main(string[] args)
     {
+        if (args.Length == 3 && args[0] == "--alignment-dump") {
+            WriteAlignmentDumps(args[1], args[2]);
+            return;
+        }
         RunPduMetaDataClassifierContract();
         RunGameControllerOperationRoundtrip();
         RunDisturbanceUserCustomRoundtrip();
@@ -18,6 +23,27 @@ internal static class Program
         RunSimpleStructVarrayRoundtrip();
         RunJointStateRoundtrip();
         RunPointCloud2Roundtrip();
+    }
+
+    private static void WriteAlignmentDumps(string referenceDir, string outputDir)
+    {
+        void Reencode(string name, Func<byte[], byte[]> convert)
+        {
+            var filename = name + ".bin";
+            var reference = File.ReadAllBytes(Path.Combine(referenceDir, filename));
+            File.WriteAllBytes(Path.Combine(outputDir, filename), convert(reference));
+        }
+
+        Reencode("uint8", data => UInt8Converter.MsgToPdu(UInt8Converter.PduToMsg(data)));
+        Reencode("empty", data => EmptyConverter.MsgToPdu(EmptyConverter.PduToMsg(data)));
+        Reencode("service_header", data => ServiceRequestHeaderConverter.MsgToPdu(ServiceRequestHeaderConverter.PduToMsg(data)));
+        Reencode("service_packet", data => AckEventRequestPacketConverter.MsgToPdu(AckEventRequestPacketConverter.PduToMsg(data)));
+        foreach (var count in new[] { 0, 1, 2, 8, 9 }) {
+            Reencode($"uint8_array_{count}", data => UInt8MultiArrayConverter.MsgToPdu(UInt8MultiArrayConverter.PduToMsg(data)));
+        }
+        foreach (var count in new[] { 0, 2 }) {
+            Reencode($"drones_{count}", data => DroneVisualStateArrayConverter.MsgToPdu(DroneVisualStateArrayConverter.PduToMsg(data)));
+        }
     }
 
     private static void RunPduMetaDataClassifierContract()

@@ -22,7 +22,7 @@ namespace Hakoniwa.Pdu.CSharpV2.tf2_msgs
             var baseAllocator = new DynamicAllocator();
             var writer = new BinaryWriterContainer();
             BinaryWriteRecursive(0, writer, baseAllocator, obj);
-            return PduRuntime.BuildPdu(baseAllocator, writer);
+            return PduRuntime.BuildPdu(baseAllocator, writer, 8);
         }
 
         public static void BinaryReadRecursive(PduMetaData meta, byte[] binaryData, TFMessage obj, int baseOff)

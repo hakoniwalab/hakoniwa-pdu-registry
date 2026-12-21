@@ -62,7 +62,7 @@ inline void binary_write_recursive_DroneVisualStateArray(
     hako::godot_runtime::DynamicAllocator &allocator,
     const godot::Dictionary &obj)
 {
-    allocator.ensure_size(parent_off + 52);
+    allocator.ensure_size(parent_off + 28);
     if (obj.has("sequence_id")) {
         allocator.add(
             hako::godot_runtime::get_binary_for_uint32(
@@ -115,7 +115,7 @@ inline godot::PackedByteArray godot_to_pdu_DroneVisualStateArray(const godot::Di
     hako::godot_runtime::DynamicAllocator base_allocator;
     hako::godot_runtime::BinaryWriterContainer writer;
     binary_write_recursive_DroneVisualStateArray(0, writer, base_allocator, obj);
-    return hako::godot_runtime::build_pdu(base_allocator, writer);
+    return hako::godot_runtime::build_pdu(base_allocator, writer, 32);
 }
 
 } // namespace hako::godot_pdu::hako_msgs

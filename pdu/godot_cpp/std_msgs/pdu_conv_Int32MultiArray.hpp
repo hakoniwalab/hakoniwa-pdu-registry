@@ -56,7 +56,7 @@ inline void binary_write_recursive_Int32MultiArray(
     hako::godot_runtime::DynamicAllocator &allocator,
     const godot::Dictionary &obj)
 {
-    allocator.ensure_size(parent_off + 16);
+    allocator.ensure_size(parent_off + 20);
     if (obj.has("layout")) {
         hako::godot_pdu::std_msgs::binary_write_recursive_MultiArrayLayout(
             parent_off + 0,
@@ -82,7 +82,7 @@ inline godot::PackedByteArray godot_to_pdu_Int32MultiArray(const godot::Dictiona
     hako::godot_runtime::DynamicAllocator base_allocator;
     hako::godot_runtime::BinaryWriterContainer writer;
     binary_write_recursive_Int32MultiArray(0, writer, base_allocator, obj);
-    return hako::godot_runtime::build_pdu(base_allocator, writer);
+    return hako::godot_runtime::build_pdu(base_allocator, writer, 24);
 }
 
 } // namespace hako::godot_pdu::std_msgs

@@ -24,7 +24,7 @@ namespace Hakoniwa.Pdu.CSharpV2.{{ container.pkg_name }}
             var baseAllocator = new DynamicAllocator();
             var writer = new BinaryWriterContainer();
             BinaryWriteRecursive(0, writer, baseAllocator, obj);
-            return PduRuntime.BuildPdu(baseAllocator, writer);
+            return PduRuntime.BuildPdu(baseAllocator, writer, {{ container.fixed_base_size }});
         }
 
         public static void BinaryReadRecursive(PduMetaData meta, byte[] binaryData, {{ container.msg_type_name }} obj, int baseOff)
